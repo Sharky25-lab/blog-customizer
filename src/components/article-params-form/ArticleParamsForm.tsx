@@ -6,7 +6,8 @@ import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Separator } from 'src/ui/separator';
-import { useOutsideClickClose } from 'src/ui/select/hooks/useOutsideClickClose';
+import { Text } from 'src/ui/text';
+import { useOutsideClick } from './hooks/useOutsideClick';
 
 import {
 	ArticleStateType,
@@ -30,18 +31,18 @@ export const ArticleParamsForm = ({
 	articleState,
 	setArticleState,
 }: ArticleParamsFormProps) => {
-	const [isOpen, setIsOpen] = useState(false);
+	const [isFormOpen, setIsFormOpen] = useState(false);
 	const [formState, setFormState] = useState<ArticleStateType>(articleState);
-	const rootRef = useRef<HTMLDivElement>(null);
+	const formRef = useRef<HTMLDivElement>(null);
 
-	useOutsideClickClose({
-		isOpen,
-		rootRef,
-		onChange: setIsOpen,
+	useOutsideClick({
+		isOpen: isFormOpen,
+		ref: formRef,
+		onOutsideClick: () => setIsFormOpen(false),
 	});
 
 	const handleArrowClick = () => {
-		setIsOpen((isOpen) => !isOpen);
+		setIsFormOpen((isFormOpen) => !isFormOpen);
 	};
 
 	const handleFieldChange =
@@ -62,16 +63,19 @@ export const ArticleParamsForm = ({
 	};
 
 	return (
-		<div ref={rootRef}>
-			<ArrowButton isOpen={isOpen} onClick={handleArrowClick} />
+		<div ref={formRef}>
+			<ArrowButton isOpen={isFormOpen} onClick={handleArrowClick} />
 			<aside
 				className={clsx(styles.container, {
-					[styles.container_open]: isOpen,
+					[styles.container_open]: isFormOpen,
 				})}>
 				<form
 					className={styles.form}
 					onSubmit={handleSubmit}
 					onReset={handleReset}>
+					<Text as='h2' size={31} weight={800} uppercase>
+						Задайте параметры
+					</Text>
 					<Select
 						title='шрифт'
 						selected={formState.fontFamilyOption}
